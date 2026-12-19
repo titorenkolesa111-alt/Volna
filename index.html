@@ -36,7 +36,7 @@ input,textarea,.bubble{-webkit-user-select:text;user-select:text}
 #app{position:fixed;inset:0;display:none;padding-top:var(--st);padding-bottom:var(--sb)}
 #sidebar{width:360px;flex-shrink:0;background:var(--p);border-right:1px solid var(--bd);display:flex;flex-direction:column;z-index:5;position:relative}
 #sidebar-header{padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px;flex-shrink:0}
-#my-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;cursor:pointer;flex-shrink:0;overflow:hidden;background-size:cover;background-position:center;box-shadow:0 0 0 2px rgba(255,255,255,.06)}
+#my-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;cursor:pointer;flex-shrink:0;overflow:hidden;background-size:cover;background-position:center;background-repeat:no-repeat;box-shadow:0 0 0 2px rgba(255,255,255,.06)}
 #my-info{flex:1;min-width:0;cursor:pointer}#my-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#my-status{font-size:12px;color:var(--gr);margin-top:2px}
 .hdr-btn{width:36px;height:36px;border-radius:10px;background:transparent;border:none;color:var(--dm);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s,color .15s}
 .hdr-btn:hover{background:var(--p2);color:var(--tx)}
@@ -52,7 +52,7 @@ input,textarea,.bubble{-webkit-user-select:text;user-select:text}
 .contact{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;cursor:pointer;position:relative;transition:background .15s}
 .contact:hover{background:var(--p2)}
 .contact.active{background:var(--acs);box-shadow:inset 0 0 0 1px var(--bdh)}
-.contact-avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0;position:relative;overflow:hidden;background-size:cover;background-position:center;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.contact-avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0;position:relative;overflow:hidden;background-size:cover;background-position:center;background-repeat:no-repeat;text-shadow:0 1px 2px rgba(0,0,0,.3)}
 .contact-avatar .online-dot{position:absolute;bottom:1px;right:1px;width:12px;height:12px;border-radius:50%;background:var(--gr);border:2px solid var(--p);box-shadow:0 0 0 1px rgba(0,0,0,.2)}.contact-avatar .online-dot.offline{background:var(--dm2)}
 .contact-body{flex:1;min-width:0}.contact-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.contact-preview{font-size:12.5px;color:var(--dm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .contact-unread{background:var(--ac);color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0;box-shadow:0 2px 8px rgba(90,169,255,.35)}
@@ -77,7 +77,7 @@ input,textarea,.bubble{-webkit-user-select:text;user-select:text}
 .blocked-item button{margin-left:auto;padding:6px 11px;font-size:11.5px;border-radius:7px;background:var(--p3);border:1px solid var(--bd);color:var(--tx);cursor:pointer}
 .profile-edit{padding:16px 14px;overflow-y:auto;flex:1;display:flex;flex-direction:column;align-items:center}
 .profile-card{background:var(--p2);border:1px solid var(--bd);border-radius:18px;padding:18px;width:100%;max-width:440px;box-shadow:var(--shadow-sm)}
-.pa-big{width:96px;height:96px;border-radius:50%;background-size:cover;background-position:center;background-color:var(--p3);display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;margin:0 auto 10px;position:relative;overflow:hidden;cursor:pointer;box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+.pa-big{width:96px;height:96px;border-radius:50%;background-size:cover;background-position:center;background-repeat:no-repeat;background-color:var(--p3);display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;margin:0 auto 10px;position:relative;overflow:hidden;cursor:pointer;box-shadow:0 0 0 3px rgba(255,255,255,.06)}
 .pa-big::after{content:'📷';position:absolute;bottom:2px;right:2px;background:var(--p);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;border:1px solid var(--bd);box-shadow:var(--shadow-sm)}
 #profile-username-label{font-size:12px;color:var(--dm);margin-bottom:10px;text-align:center}
 .pe-field{width:100%;text-align:left;margin-bottom:12px}
@@ -94,7 +94,7 @@ input,textarea,.bubble{-webkit-user-select:text;user-select:text}
 #chat-view{display:none;flex-direction:column;height:100%;position:relative;background-size:cover;background-position:center;background-color:var(--bg)}
 #chat-header{padding:10px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;background:var(--p);flex-shrink:0;z-index:3}
 #back-btn{display:none;width:38px;height:38px;border-radius:10px;background:transparent;border:none;color:var(--tx);font-size:20px;cursor:pointer;align-items:center;justify-content:center;transition:background .15s}#back-btn:hover{background:var(--p2)}
-#chat-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden;background-size:cover;background-position:center}
+#chat-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden;background-size:cover;background-position:center;background-repeat:no-repeat}
 #chat-info{flex:1;min-width:0;cursor:pointer}#chat-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#chat-status{font-size:12px;color:var(--dm);margin-top:2px}#chat-status.typing{color:var(--ac);font-style:italic}#chat-status.online{color:var(--gr)}
 #chat-search-bar{display:none;padding:8px 14px;background:var(--p);border-bottom:1px solid var(--bd);gap:8px;align-items:center;flex-shrink:0}
 #chat-search-bar.visible{display:flex}
@@ -367,31 +367,47 @@ const isBlocked=u=>ME&&ME.blocked&&ME.blocked[u];
 const isFav=id=>id==='fav_'+MU;
 const favId=()=>'fav_'+MU;
 
-function emojiUrl(em){
-  if(!window.twemoji)return null;
-  try{const code=twemoji.convert.toCodePoint(em);return `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${code}.svg`}catch(e){return null}
-}
-function emojiHtml(em,cls){
-  em=String(em||'');const url=emojiUrl(em);
-  if(url)return `<img class="emoji-img ${cls||''}" src="${url}" alt="${esc(em)}" draggable="false">`;
-  return `<span class="${cls||''}">${esc(em)}</span>`;
-}
+function emojiUrl(em){if(!window.twemoji)return null;try{const code=twemoji.convert.toCodePoint(em);return `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${code}.svg`}catch(e){return null}}
+function emojiHtml(em,cls){em=String(em||'');const url=emojiUrl(em);if(url)return `<img class="emoji-img ${cls||''}" src="${url}" alt="${esc(em)}" draggable="false">`;return `<span class="${cls||''}">${esc(em)}</span>`}
+
+/* === FIX: setAvatarEl без background-шортката === */
 function setAvatarEl(el,data,fallbackName){
   if(!el)return;
+  // Reset all background props explicitly
+  el.style.backgroundImage='';
+  el.style.backgroundColor='';
+  el.style.backgroundSize='';
+  el.style.backgroundPosition='';
+  el.style.backgroundRepeat='';
+  el.innerHTML='';
+  el.textContent='';
+
   const color=(data&&data.color)||COLORS[0];
-  el.style.backgroundImage='';el.style.background=color;
-  if(data&&data.photo){
-    el.style.backgroundImage=`url("${data.photo}")`;
-    el.style.backgroundSize='cover';el.style.backgroundPosition='center';
-    el.innerHTML='';return;
+  const isGradient=typeof color==='string'&&color.indexOf('gradient')!==-1;
+  if(isGradient){
+    el.style.backgroundImage=color;
+    el.style.backgroundSize='cover';
+    el.style.backgroundPosition='center';
+  }else{
+    el.style.backgroundColor=color;
   }
+
+  if(data&&data.photo&&typeof data.photo==='string'&&data.photo.indexOf('data:image/')===0){
+    el.style.backgroundImage=`url("${data.photo}")`;
+    el.style.backgroundSize='cover';
+    el.style.backgroundPosition='center';
+    el.style.backgroundRepeat='no-repeat';
+    return;
+  }
+
   if(data&&data.emoji){el.innerHTML=emojiHtml(data.emoji,'emoji-av-img');return}
   el.textContent=((data&&data.name)||fallbackName||'?').slice(0,1).toUpperCase();
 }
+
 function avatarRowHtml(u,inf,online){
   const dot=online!==undefined?`<div class="online-dot ${online?'':'offline'}"></div>`:'';
   const color=inf.color||COLORS[0];
-  if(inf.photo)return `<div class="contact-avatar" style="background-image:url('${inf.photo}');background-size:cover;background-position:center">${dot}</div>`;
+  if(inf.photo)return `<div class="contact-avatar" style="background-image:url('${inf.photo}');background-size:cover;background-position:center;background-repeat:no-repeat">${dot}</div>`;
   if(inf.emoji)return `<div class="contact-avatar" style="background:${color}">${emojiHtml(inf.emoji,'emoji-av-img')}${dot}</div>`;
   return `<div class="contact-avatar" style="background:${color}">${esc((inf.name||u||'?').slice(0,1).toUpperCase())}${dot}</div>`;
 }
@@ -449,12 +465,10 @@ function fmtCached(m,isGroup){
   return v;
 }
 
-/* ================== AUTH ================== */
+/* === AUTH === */
 let AU_RDY;const authReady=new Promise(r=>AU_RDY=r);let authResolved=false;
 function markAuthReady(u){if(authResolved)return;authResolved=true;AU_RDY(u)}
-onAuthStateChanged(auth,u=>{
-  if(u){AU=u.uid;markAuthReady(u)}
-});
+onAuthStateChanged(auth,u=>{if(u){AU=u.uid;markAuthReady(u)}});
 async function ensureAuth(){
   if(auth.currentUser){AU=auth.currentUser.uid;markAuthReady(auth.currentUser.uid);return}
   try{const cred=await signInAnonymously(auth);AU=cred.user.uid;markAuthReady(cred.user.uid)}catch(e){console.error('sign in fail:',e)}
@@ -518,7 +532,12 @@ function loadProfile(u){
     try{applyWallpaper()}catch(e){}
     try{updateTitle()}catch(e){}
     if($('panel-settings').classList.contains('active')){try{renderSettings()}catch(e){}}
-    if($('panel-profile').classList.contains('active')){try{renderProfileAvatar()}catch(e){}}
+    if($('panel-profile').classList.contains('active')){
+      try{
+        if(!profileDraft)initProfileDraft();
+        if(profileDraft)renderProfileAvatar();
+      }catch(e){}
+    }
   }));
   GSUBS.push(onValue(ref(db,'profiles'),s=>{PROF=s.val()||{};scheduleSide();refreshHeader();fmtCache.clear()}));
   GSUBS.push(onValue(ref(db,'presence'),s=>{PRES=s.val()||{};scheduleSide();updStatus()}));
@@ -550,7 +569,6 @@ function loadProfile(u){
 }
 function saveUnread(){try{localStorage.setItem('unread_'+MU,JSON.stringify(unreadCounts))}catch(e){}}
 
-/* === FIX: renderHeader — функция, которая обновляет сайдбар-хедер === */
 function renderHeader(){
   const av=$('my-avatar'),nm=$('my-name'),st=$('my-status');
   if(!av||!nm||!st)return;
@@ -559,35 +577,17 @@ function renderHeader(){
     nm.textContent=ME.name||MU||'...';
     st.textContent='@'+(MU||'...');
   }else{
-    av.style.background=COLORS[0];
+    av.style.backgroundColor=COLORS[0];
     av.textContent=(MU||'?').slice(0,1).toUpperCase();
     nm.textContent=MU||'...';
     st.textContent=MU?'@'+MU:'...';
   }
 }
 
-function checkMention(m){
-  if(!CHAT||!m||!m.text||m.username===MU)return false;
-  if(!CHAT.startsWith('room_'))return false;
-  return new RegExp('@'+MU+'\\b','i').test(m.text);
-}
-function notifyMention(cid,m){
-  if(!('Notification'in window)||Notification.permission!=='granted'||!document.hidden)return;
-  try{new Notification('Волна — упоминание',{body:(m.name||m.username)+': '+m.text.slice(0,80)})}catch(e){}
-}
-function notifyIncoming(cid,m){
-  if(!('Notification'in window)||Notification.permission!=='granted'||!document.hidden)return;
-  let title='Волна';
-  if(cid==='global')title='Общий чат';
-  else if(cid.startsWith('room_'))title='#'+(META[cid]?.code||cid.slice(5));
-  else if(cid.startsWith('dm_'))title=m.name||m.username||'Друг';
-  try{new Notification(title,{body:m.text.slice(0,80)})}catch(e){}
-}
-async function requestNotifPermIfNeeded(){
-  if(notifAsked)return;notifAsked=true;
-  if(!('Notification'in window))return;
-  if(Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
-}
+function checkMention(m){if(!CHAT||!m||!m.text||m.username===MU)return false;if(!CHAT.startsWith('room_'))return false;return new RegExp('@'+MU+'\\b','i').test(m.text)}
+function notifyMention(cid,m){if(!('Notification'in window)||Notification.permission!=='granted'||!document.hidden)return;try{new Notification('Волна — упоминание',{body:(m.name||m.username)+': '+m.text.slice(0,80)})}catch(e){}}
+function notifyIncoming(cid,m){if(!('Notification'in window)||Notification.permission!=='granted'||!document.hidden)return;let title='Волна';if(cid==='global')title='Общий чат';else if(cid.startsWith('room_'))title='#'+(META[cid]?.code||cid.slice(5));else if(cid.startsWith('dm_'))title=m.name||m.username||'Друг';try{new Notification(title,{body:m.text.slice(0,80)})}catch(e){}}
+async function requestNotifPermIfNeeded(){if(notifAsked)return;notifAsked=true;if(!('Notification'in window))return;if(Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}}
 
 function applyTheme(){
   const t=(ME&&ME.settings&&ME.settings.theme)||'auto';
@@ -653,7 +653,7 @@ $('delete-account-btn').onclick=async()=>{
   localStorage.removeItem('volna_username');localStorage.removeItem('unread_'+u);location.reload();
 };
 
-/* Profile draft */
+/* === PROFILE === */
 function initProfileDraft(){
   if(!ME)return;
   profileDraft={name:ME.name||MU,bio:ME.bio||'',color:ME.color||COLORS[0],emoji:ME.emoji||null,photo:ME.photo||null,photoChanged:false,emojiChanged:false};
@@ -673,25 +673,52 @@ function renderProfileEdit(){
   const ea=$('emoji-avs');ea.innerHTML='';
   EMOJI_AVS.forEach(e=>{
     const el=document.createElement('div');el.className='emoji-av';el.dataset.emoji=e;el.innerHTML=emojiHtml(e,'emoji-av-img');
-    el.onclick=()=>{profileDraft.emoji=e;profileDraft.photo=null;profileDraft.photoChanged=true;profileDraft.emojiChanged=true;renderProfileAvatar()};
+    el.onclick=()=>{profileDraft.emoji=e;profileDraft.photo=null;profileDraft.emojiChanged=true;profileDraft.photoChanged=true;renderProfileAvatar();autoSaveProfile()};
     ea.appendChild(el);
   });
   const ac=$('avatar-colors');ac.innerHTML='';
   COLORS.forEach(c=>{
     const el=document.createElement('div');el.className='avatar-color';el.dataset.color=c;el.style.background=c;
-    el.onclick=()=>{profileDraft.color=c;renderProfileAvatar()};
+    el.onclick=()=>{profileDraft.color=c;renderProfileAvatar();autoSaveProfile()};
     ac.appendChild(el);
   });
   renderProfileAvatar();
 }
+
+/* Auto-save just photo/emoji changes. Name/bio still need explicit Save. */
+async function autoSaveProfile(){
+  if(!ME||!profileDraft)return;
+  try{
+    const patch={};
+    if(profileDraft.photoChanged)patch.photo=profileDraft.photo;
+    if(profileDraft.emojiChanged)patch.emoji=profileDraft.emoji;
+    if(Object.keys(patch).length===0)return;
+    await update(ref(db,'profiles/'+MU),patch);
+    profileDraft.photoChanged=false;profileDraft.emojiChanged=false;
+  }catch(e){showErr('Не удалось сохранить: '+e.message)}
+}
+
 $('pa-big').onclick=()=>$('photo-input').click();
 $('upload-photo-btn').onclick=()=>$('photo-input').click();
-$('photo-input').onchange=e=>{const f=e.target.files[0];if(!f)return;openCropForFile(f);e.target.value=''};
-$('remove-photo-btn').onclick=()=>{if(!profileDraft)return;profileDraft.photo=null;profileDraft.photoChanged=true;renderProfileAvatar()};
+$('photo-input').onchange=e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  openCropForFile(f,()=>{try{e.target.value=''}catch(err){}});
+};
+$('remove-photo-btn').onclick=()=>{
+  if(!profileDraft)return;
+  profileDraft.photo=null;profileDraft.photoChanged=true;
+  renderProfileAvatar();
+  autoSaveProfile();
+};
 $('profile-save').onclick=async()=>{
   if(!ME||!profileDraft)return;
   try{
-    const patch={name:($('profile-name').value.trim()||MU).slice(0,24),bio:$('profile-bio').value.slice(0,120),color:profileDraft.color};
+    const patch={
+      name:($('profile-name').value.trim()||MU).slice(0,24),
+      bio:$('profile-bio').value.slice(0,120),
+      color:profileDraft.color,
+    };
     if(profileDraft.photoChanged)patch.photo=profileDraft.photo;
     if(profileDraft.emojiChanged)patch.emoji=profileDraft.emoji;
     await update(ref(db,'profiles/'+MU),patch);
@@ -718,8 +745,8 @@ $('logout-btn').onclick=async()=>{
   localStorage.removeItem('volna_username');location.reload();
 };
 
-/* Crop */
-function openCropForFile(file){
+/* === CROP === */
+function openCropForFile(file,onDone){
   const reader=new FileReader();
   reader.onload=e=>{
     const img=new Image();
@@ -727,6 +754,7 @@ function openCropForFile(file){
       crop={img,zoom:1,panX:0,panY:0,dragging:false,lastX:0,lastY:0,raf:0};
       const canvas=$('crop-canvas');canvas.width=280;canvas.height=280;
       $('crop-zoom').value=1;drawCrop();$('crop-modal').classList.add('visible');
+      if(onDone)onDone();
     };img.src=e.target.result;
   };reader.readAsDataURL(file);
 }
@@ -764,9 +792,11 @@ $('crop-confirm').onclick=()=>{
   const data=out.toDataURL('image/jpeg',0.82);
   profileDraft.photo=data;profileDraft.emoji=null;profileDraft.photoChanged=true;profileDraft.emojiChanged=true;
   renderProfileAvatar();$('crop-modal').classList.remove('visible');crop=null;
+  /* Auto-save photo right after crop */
+  autoSaveProfile();
 };
 
-/* Rooms */
+/* === ROOMS === */
 $('add-room-btn').onclick=()=>{$('room-input').value='';$('room-modal').classList.add('visible');setTimeout(()=>$('room-input').focus(),100)};
 $('room-cancel').onclick=()=>$('room-modal').classList.remove('visible');
 $('room-save').onclick=()=>{const c=normRoom($('room-input').value);if(!c)return;joinRoom(c);$('room-modal').classList.remove('visible')};
@@ -783,18 +813,14 @@ async function joinRoom(c){
 }
 function handleUrlRoom(){if(roomDone)return;const p=new URLSearchParams(location.search).get('room');if(!p)return;roomDone=true;const c=normRoom(p);if(c)setTimeout(()=>joinRoom(c),200)}
 
-/* Sidebar */
+/* === SIDEBAR === */
 function scheduleSide(){if(sidePending)return;sidePending=true;clearTimeout(sideTimer);sideTimer=setTimeout(()=>{sidePending=false;renderSide()},180)}
 function addSec(box,t){const d=document.createElement('div');d.className='section-title';d.textContent=t;box.appendChild(d)}
 function getPrev(id,fb){const m=META[id];if(m&&m.text){const p=m.username===MU?'Ты: ':(id==='global'||id.startsWith('room_')?((m.name||m.username)+': '):'');return String(p+m.text).replace(/\s+/g,' ')}return fb}
 function getUnread(id){
   if(!ME)return 0;
   if(isFav(id))return 0;
-  if(id==='global'){
-    const m=META[id];if(!m||m.username===MU)return 0;
-    const lr=(ME.lastRead&&ME.lastRead[id])||0;if(m.ts<=lr)return 0;
-    return Math.max(1,unreadCounts.global||1);
-  }
+  if(id==='global'){const m=META[id];if(!m||m.username===MU)return 0;const lr=(ME.lastRead&&ME.lastRead[id])||0;if(m.ts<=lr)return 0;return Math.max(1,unreadCounts.global||1)}
   const n=ME.unread&&ME.unread[id];if(n&&n>0)return n;
   const m=META[id];if(m&&m.username!==MU){const lr=(ME.lastRead&&ME.lastRead[id])||0;if(m.ts>lr)return 1}
   return 0;
@@ -851,7 +877,7 @@ function updateTitle(){
   document.title=total>0?`(${total>99?'99+':total}) Волна`:'Волна — мессенджер';
 }
 
-/* Chat */
+/* === CHAT === */
 function applyWallpaper(){
   const cv=$('chat-view');const wp=(ME&&ME.settings&&ME.settings.wallpaper)||null;
   if(wp){cv.style.backgroundImage=`linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url("${wp}")`;cv.style.backgroundSize='cover';cv.style.backgroundPosition='center'}
@@ -1017,10 +1043,8 @@ function openCtx(x,y,m){
         const did=dmId(MU,ctxM.username);await set(ref(db,'profiles/'+MU+'/unread/'+did),0).catch(()=>{});
         if(CHAT&&CHAT.startsWith('dm_')&&peerOf(CHAT)===ctxM.username){CHAT=null;CMETA=null;document.body.classList.remove('chat-open');$('chat-view').style.display='none';$('main-empty').style.display='flex';CSUBS.forEach(x=>{try{x()}catch(e){}});CSUBS=[]}
         scheduleSide();
-      }else if(a==='burn'){
-        await update(ref(db,'chats/messages/'+CHAT+'/'+ctxM.id),{expiresAt:Date.now()+60000});
-        alert('Сообщение исчезнет через 60 секунд');
-      }else if(a==='del')delMsg(ctxM);
+      }else if(a==='burn'){await update(ref(db,'chats/messages/'+CHAT+'/'+ctxM.id),{expiresAt:Date.now()+60000});alert('Сообщение исчезнет через 60 секунд')}
+      else if(a==='del')delMsg(ctxM);
     };
   });
 }
@@ -1198,43 +1222,18 @@ document.querySelectorAll('#sidebar-tabs button').forEach(b=>{
   };
 });
 
-/* ================== START — FIXED ================== */
+/* === START === */
 async function start(){
   const saved=localStorage.getItem('volna_username');
-  if(!saved){
-    $('auth-screen').style.display='flex';
-    return;
-  }
+  if(!saved){$('auth-screen').style.display='flex';return}
   let u=null;
-  try{
-    u=await Promise.race([authReady,new Promise(r=>setTimeout(()=>r(null),12000))]);
-  }catch(e){console.error('auth wait:',e)}
-  if(!u){
-    // Auth not ready. Keep localStorage, show login for now (не стираем — попробует при следующей загрузке).
-    console.warn('Auth unavailable, keeping localStorage');
-    $('auth-screen').style.display='flex';
-    return;
-  }
+  try{u=await Promise.race([authReady,new Promise(r=>setTimeout(()=>r(null),12000))])}catch(e){console.error('auth wait:',e)}
+  if(!u){console.warn('Auth unavailable, keeping localStorage');$('auth-screen').style.display='flex';return}
   try{
     const s=await get(ref(db,'profiles/'+saved));
-    if(s.exists()){
-      try{
-        finishLogin(saved);
-        return;
-      }catch(e){
-        console.error('finishLogin error:',e);
-        // Не стираем localStorage — пользователь всё ещё авторизован.
-        showErr('Ошибка загрузки профиля. Перезагрузи страницу.');
-        return;
-      }
-    }
-    // Профиль реально не существует — значит аккаунт удалён или опечатка.
+    if(s.exists()){try{finishLogin(saved);return}catch(e){console.error('finishLogin error:',e);showErr('Ошибка загрузки профиля. Перезагрузи страницу.');return}}
     localStorage.removeItem('volna_username');
-  }catch(e){
-    console.error('profile load error:',e);
-    // Сетевая ошибка. Не стираем localStorage — попробует при следующей загрузке.
-    showErr('Не удалось загрузить профиль. Проверь интернет.');
-  }
+  }catch(e){console.error('profile load error:',e);showErr('Не удалось загрузить профиль. Проверь интернет.')}
   $('auth-screen').style.display='flex';
 }
 start();

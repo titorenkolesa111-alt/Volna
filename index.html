@@ -109,7 +109,6 @@ button, input, textarea { font-family: inherit; color: inherit; }
   color: var(--dim2); font-weight: 700;
   padding: 10px 12px 4px;
 }
-
 .contact {
   display: flex; align-items: center; gap: 12px;
   padding: 10px 12px; border-radius: 10px;
@@ -737,3 +736,392 @@ function renderSidebar() {
 
   if (others.length) {
     const st2 = document.createElement('div');
+    st2.className = 'section-title';
+    st2.textContent = 'Друзья (' + others.filter(u => u.online).length + ' в сети)';
+    container.appendChild(st2);
+
+    others.forEach(u => {
+      const dmId = dmChatId(myUid, u.uid);
+      const status = u.online ? 'в сети' : formatLastSeen(u.lastSeen);
+      container.appendChild(createContactRow({
+        id: dmId, name: u.name || 'Без имени',
+        initial: (u.name || '?').slice(0, 1).toUpperCase(),
+        color: u.color || colorForUid(u.uid),
+        subtitle: status, online: !!u.online,
+        isDM: true
+      }));
+    });
+  } else if (!q) {
+    const hint = document.createElement('div');
+    hint.style.cssText = 'padding:16px 14px;color:var(--dim2);font-size:12px;line-height:1.5';
+    hint.textContent = 'Пока никого нет в сети. Отправь другу ссылку на этот сайт или создай комнату кнопкой ＋ и поделись кодом.';
+    container.appendChild(hint);
+  }
+
+  if (!roomItems.length && !others.length) {
+    container.innerHTML += '<div style="text-align:center;padding:26px;color:var(--dim2);font-size:13px">Ничего не найдено</div>';
+  }
+}
+
+function createContactRow({ id, name, initial, color, subtitle, online, isRoom, isDM }) {
+  const el = document.createElement('div');
+  el.className = 'contact' + (activeChatId === id ? ' active' : '');
+  const unread = unreadMap[id] || 0;
+  el.innerHTML = `
+    <div class="contact-avatar" style="background:${color}">
+      ${escapeHtml(initial)}
+      ${isDM ? `<div class="online-dot ${online ? '' : 'offline'}"></div>` : ''}
+    </div>
+    <div class="contact-body">
+      <div class="contact-top">
+        <div class="contact-name">${escapeHtml(name)}</div>
+        <div class="contact-time"></div>
+      </div>
+      <div class="contact-preview">${escapeHtml(subtitle || '')}</div>
+    </div>
+    ${unread > 0 ? `<div class="contact-unread">${unread}</div>` : ''}
+  `;
+  el.addEventListener('click', () => openChat(id, { name, initial, color, isRoom, isDM, online }));
+  return el;
+}
+
+function formatLastSeen(ts) {
+  if (!ts) return 'не в сети';
+  const diff = Date.now() - ts;
+  if (diff < 60000) return 'был(а) недавно';
+  const m = Math.floor(diff / 60000);
+  if (m < 60) return `был(а) ${m} мин назад`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `был(а) ${h} ч назад`;
+  return 'был(а) давно';
+}
+
+function dmChatId(uid1, uid2) {
+  return 'dm_' + [uid1, uid2].sort().join('_');
+}
+
+function openChat(chatId, metaOverride) {
+  activeChatId = chatId;
+  lastReadLocal[chatId] = Date.now();
+  unreadMap[chatId] = 0;
+  saveLocal();
+
+  document.getElementById('main-empty').style.display = 'none';
+  document.getElementById('chat-view').style.display = 'flex';
+  document.body.classList.add('chat-open');
+
+  let meta = metaOverride;
+  if (!meta) {
+    if (chatId === 'global') {
+      meta = { name: 'Общий чат', initial: '🌍', color: 'linear-gradient(135deg, #3b82f6, #1d4ed8)', isRoom: true };
+    } else if (chatId.startsWith('room_')) {
+      const r = local.customRooms.find(x => x.id === chatId);
+      const code = chatId.replace(/^room_/, '');
+      meta = r || { name: 'Комната «' + code + '»', initial: '#', color: '#8b5cf6', isRoom: true };
+    } else if (chatId.startsWith('dm_')) {
+      const peerUid = getPeerUidFromDm(chatId);
+      const u = usersMap[peerUid] || {};
+      meta = {
+        name: u.name || 'Друг',
+        initial: (u.name || '?').slice(0, 1).toUpperCase(),
+        color: u.color || colorForUid(peerUid),
+        isDM: true
+      };
+    }
+  }
+  activeChatMeta = meta;
+
+  const av = document.getElementById('chat-avatar');
+  av.style.background = meta.color || '#444';
+  av.textContent = meta.initial || '?';
+  document.getElementById('chat-name').textContent = meta.name || 'Чат';
+
+  const invBtn = document.getElementById('invite-btn');
+  if (chatId.startsWith('room_')) {
+    invBtn.style.display = 'flex';
+    invBtn.onclick = () => {
+      const code = chatId.replace(/^room_/, '');
+      const url = location.origin + location.pathname + '?room=' + encodeURIComponent(code);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => alert('Ссылка скопирована:\n' + url));
+      } else {
+        prompt('Скопируй ссылку для друга:', url);
+      }
+    };
+  } else {
+    invBtn.style.display = 'none';
+  }
+
+  updateHeaderStatus();
+  renderSidebar();
+
+  currentUnsubs.forEach(u => { try { u(); } catch (e) {} });
+  currentUnsubs = [];
+  initialLoadDone = false;
+  msgCache = [];
+  otherReadTs = 0;
+  document.getElementById('messages').innerHTML = '';
+
+  const msgsRef = query(ref(db, 'chats/messages/' + chatId), limitToLast(200));
+  const unsubMsg = onValue(msgsRef, snap => {
+    const val = snap.val() || {};
+    const arr = Object.entries(val)
+      .map(([id, m]) => ({ id, ...m }))
+      .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+
+    const prevLen = msgCache.length;
+    msgCache = arr;
+
+    if (initialLoadDone && arr.length > prevLen) {
+      const last = arr[arr.length - 1];
+      if (last && last.uid !== myUid) {
+        sfxReceive();
+        if (document.hidden || activeChatId !== chatId) {
+          unreadMap[chatId] = (unreadMap[chatId] || 0) + 1;
+        }
+      }
+    }
+    renderMessages();
+    if (!initialLoadDone || arr.length !== prevLen) scrollToBottom();
+    initialLoadDone = true;
+    renderSidebar();
+  }, err => {
+    if (String(err).includes('PERMISSION_DENIED')) {
+      showError('Нет прав на чтение сообщений. Проверь Rules в Realtime Database.');
+    }
+  });
+  currentUnsubs.push(unsubMsg);
+
+  const typingRef = ref(db, 'chats/typing/' + chatId);
+  const unsubTyping = onValue(typingRef, snap => {
+    typingUsers = snap.val() || {};
+    updateTypingUI();
+  });
+  currentUnsubs.push(unsubTyping);
+
+  if (chatId.startsWith('dm_')) {
+    const peerUid = getPeerUidFromDm(chatId);
+    const readRef = ref(db, 'chats/reads/' + chatId + '/' + peerUid);
+    const unsubRead = onValue(readRef, snap => {
+      otherReadTs = snap.val() || 0;
+      renderMessages();
+    });
+    currentUnsubs.push(unsubRead);
+  }
+
+  markRead(chatId);
+  setTimeout(() => {
+    if (!('ontouchstart' in window)) document.getElementById('msg-input').focus();
+  }, 200);
+}
+
+function getPeerUidFromDm(dmId) {
+  const parts = dmId.replace(/^dm_/, '').split('_');
+  if (parts.length >= 2) return parts[0] === myUid ? parts[1] : parts[0];
+  return '';
+}
+
+function markRead(chatId) {
+  if (!myUid) return;
+  set(ref(db, 'chats/reads/' + chatId + '/' + myUid), Date.now()).catch(() => {});
+}
+
+function updateHeaderStatus() {
+  if (!activeChatId || !activeChatMeta) return;
+  const st = document.getElementById('chat-status');
+
+  const typers = Object.entries(typingUsers)
+    .filter(([uid, t]) => uid !== myUid && t && (Date.now() - (t.ts || 0) < 4000))
+    .map(([, t]) => t.name || 'Кто-то');
+
+  if (typers.length) {
+    st.textContent = typers.join(', ') + ' печатает...';
+    st.className = 'typing';
+    return;
+  }
+
+  if (activeChatId === 'global') {
+    const onlineCount = Object.values(usersMap).filter(u => u.online).length;
+    st.textContent = 'В сети: ' + onlineCount;
+    st.className = 'online';
+  } else if (activeChatId.startsWith('room_')) {
+    st.textContent = 'Командный чат';
+    st.className = '';
+  } else if (activeChatId.startsWith('dm_')) {
+    const peerUid = getPeerUidFromDm(activeChatId);
+    const u = usersMap[peerUid];
+    if (!u) { st.textContent = 'личный чат'; st.className = ''; }
+    else if (u.online) { st.textContent = 'в сети'; st.className = 'online'; }
+    else { st.textContent = formatLastSeen(u.lastSeen); st.className = ''; }
+  }
+}
+
+function updateTypingUI() {
+  updateHeaderStatus();
+  const box = document.getElementById('messages');
+  const old = document.getElementById('typing-row');
+  if (old) old.remove();
+
+  const typers = Object.entries(typingUsers)
+    .filter(([uid, t]) => uid !== myUid && t && (Date.now() - (t.ts || 0) < 4000));
+  if (typers.length && activeChatId) {
+    const el = document.createElement('div');
+    el.id = 'typing-row';
+    el.className = 'msg-row other';
+    el.innerHTML = '<div class="typing-bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+    box.appendChild(el);
+    scrollToBottom();
+  }
+}
+setInterval(() => {
+  if (activeChatId) { updateTypingUI(); updateHeaderStatus(); }
+}, 1500);
+
+function renderMessages() {
+  const box = document.getElementById('messages');
+  box.innerHTML = '';
+
+  if (!msgCache.length) {
+    const empty = document.createElement('div');
+    empty.style.cssText = 'text-align:center;color:var(--dim2);font-size:13px;padding:40px 0';
+    empty.textContent = 'Сообщений пока нет — напиши первым';
+    box.appendChild(empty);
+    return;
+  }
+
+  const isGroup = activeChatId === 'global' || activeChatId.startsWith('room_');
+  let prevDay = '';
+  let prevUid = null;
+
+  msgCache.forEach(m => {
+    const day = formatDay(m.ts);
+    if (day !== prevDay) {
+      const div = document.createElement('div');
+      div.className = 'day-divider';
+      div.innerHTML = `<span>${day}</span>`;
+      box.appendChild(div);
+      prevDay = day;
+      prevUid = null;
+    }
+
+    const own = m.uid === myUid;
+    const sameSender = prevUid === m.uid;
+    const row = document.createElement('div');
+    row.className = 'msg-row ' + (own ? 'own' : 'other') + (sameSender ? ' same-sender' : '');
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+
+    let html = '';
+    if (!own && isGroup && !sameSender) {
+      html += `<div class="sender-name" style="color:${m.color || '#58a6ff'}">${escapeHtml(m.name || 'Друг')}</div>`;
+    }
+    html += escapeHtml(m.text);
+    html += `<span class="meta">${nowTime(m.ts)}`;
+    if (own) {
+      let read = false;
+      if (activeChatId.startsWith('dm_')) read = otherReadTs >= (m.ts || 0);
+      html += `<span class="check ${read ? 'read' : ''}">${read ? '✓✓' : '✓'}</span>`;
+    }
+    html += `</span>`;
+
+    bubble.innerHTML = html;
+    row.appendChild(bubble);
+    box.appendChild(row);
+    prevUid = m.uid;
+  });
+}
+
+function scrollToBottom() {
+  const box = document.getElementById('messages');
+  requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+}
+
+const inputEl = document.getElementById('msg-input');
+const sendBtn = document.getElementById('send-btn');
+
+inputEl.addEventListener('input', () => {
+  inputEl.style.height = 'auto';
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + 'px';
+  sendBtn.disabled = !inputEl.value.trim() || !activeChatId;
+  initAudio();
+
+  if (activeChatId && myUid) {
+    const now = Date.now();
+    if (now - lastTypingWrite > 1200) {
+      lastTypingWrite = now;
+      set(ref(db, 'chats/typing/' + activeChatId + '/' + myUid), {
+        name: myName, ts: now
+      }).catch(() => {});
+    }
+  }
+});
+
+inputEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+sendBtn.addEventListener('click', sendMessage);
+
+function sendMessage() {
+  const text = inputEl.value.trim();
+  if (!text || !activeChatId || !myUid) return;
+
+  const msgRef = push(ref(db, 'chats/messages/' + activeChatId));
+  set(msgRef, {
+    uid: myUid, name: myName, color: myColor,
+    text: text.slice(0, 2000), ts: Date.now()
+  }).catch(err => {
+    showError('Не удалось отправить: ' + err.message);
+  });
+
+  inputEl.value = '';
+  inputEl.style.height = 'auto';
+  sendBtn.disabled = true;
+  sfxSend();
+
+  set(ref(db, 'chats/typing/' + activeChatId + '/' + myUid), null).catch(() => {});
+  markRead(activeChatId);
+}
+
+document.getElementById('back-btn').addEventListener('click', () => {
+  document.body.classList.remove('chat-open');
+  activeChatId = null;
+  activeChatMeta = null;
+  document.getElementById('chat-view').style.display = 'none';
+  document.getElementById('main-empty').style.display = 'flex';
+  currentUnsubs.forEach(u => { try { u(); } catch (e) {} });
+  currentUnsubs = [];
+  renderSidebar();
+});
+
+document.getElementById('search').addEventListener('input', renderSidebar);
+
+loadLocal();
+applyTheme();
+myName = local.name || '';
+if (!local.name) {
+  renderMyHeader();
+  askName();
+} else {
+  renderMyHeader();
+}
+renderSidebar();
+
+document.addEventListener('click', () => initAudio(), { once: true });
+document.addEventListener('touchstart', () => initAudio(), { once: true });
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && activeChatId) {
+    unreadMap[activeChatId] = 0;
+    lastReadLocal[activeChatId] = Date.now();
+    saveLocal();
+    markRead(activeChatId);
+    renderSidebar();
+  }
+});
+</script>
+</body>
+</html>

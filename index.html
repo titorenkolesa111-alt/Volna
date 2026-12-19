@@ -58,7 +58,6 @@ input,textarea,.bubble{-webkit-user-select:text;user-select:text}
 .contact-unread{background:var(--ac);color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0;box-shadow:0 2px 8px rgba(90,169,255,.35)}
 .add-btn{background:var(--ac);color:#fff;border:none;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer;transition:transform .1s,background .15s}.add-btn:active{transform:scale(.95)}
 .typing-prev{color:var(--ac);font-style:italic}
-/* Settings / Profile cards */
 .settings-list{padding:14px;overflow-y:auto;flex:1}
 .set-card{background:var(--p2);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow-sm)}
 .set-card.column{flex-direction:column;align-items:stretch}
@@ -90,7 +89,6 @@ input,textarea,.bubble{-webkit-user-select:text;user-select:text}
 .emoji-av:hover{transform:scale(1.06)}.emoji-av.selected{border-color:var(--ac);background:var(--acs)}
 .avatar-colors{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:8px 0 14px}
 .avatar-color{width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .1s}.avatar-color:hover{transform:scale(1.08)}.avatar-color.selected{border-color:#fff;box-shadow:0 0 0 2px var(--ac)}
-/* Main */
 #main{flex:1;display:flex;flex-direction:column;background:var(--bg);min-width:0;position:relative}
 #main-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;color:var(--dm)}#main-empty .icon{font-size:76px;margin-bottom:18px;opacity:.35}#main-empty .title{font-size:19px;color:var(--tx);font-weight:700;margin-bottom:8px}#main-empty .sub{font-size:13px;max-width:320px;line-height:1.6}
 #chat-view{display:none;flex-direction:column;height:100%;position:relative;background-size:cover;background-position:center;background-color:var(--bg)}
@@ -146,14 +144,12 @@ input,textarea,.bubble{-webkit-user-select:text;user-select:text}
 .msg-err{font-size:12px;color:var(--rd);margin-top:10px;min-height:16px;text-align:center;max-width:340px}.auth-hint{font-size:11px;color:var(--dm2);margin-top:10px;max-width:340px;text-align:center}
 #forward-list{max-height:400px;overflow-y:auto}.fwd-item{padding:10px 12px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .12s}.fwd-item:hover{background:var(--p2)}
 #members-list{padding:6px 0}.member{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px}
-/* Crop modal */
 .crop-box{max-width:360px;text-align:center}
 .crop-area{display:flex;justify-content:center;margin-bottom:14px}
 #crop-canvas{width:280px;height:280px;border-radius:18px;background:#000;touch-action:none;cursor:grab;box-shadow:var(--shadow-md);border:1px solid var(--bd)}
 #crop-canvas:active{cursor:grabbing}
 .crop-controls{display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:12px;color:var(--dm)}
 #crop-zoom{flex:1;accent-color:var(--ac);height:4px}
-/* Twemoji */
 img.emoji,img.emoji-img{width:1.25em;height:1.25em;vertical-align:-.22em;display:inline-block;margin:0 .04em}
 .contact-avatar img.emoji-av-img,#chat-avatar img.emoji-av-img,#my-avatar img.emoji-av-img{width:68%;height:68%;margin:0;vertical-align:middle}
 #pa-big img.emoji-av-img{width:70%;height:70%;margin:0;vertical-align:middle}
@@ -427,7 +423,6 @@ function compressImage(file,maxDim,quality){
   });
 }
 
-/* Formatting + cache */
 function formatText(text,isGroup){
   let out=esc(text||'');
   out=out.replace(/`([^`\n]+)`/g,'<code>$1</code>');
@@ -454,12 +449,18 @@ function fmtCached(m,isGroup){
   return v;
 }
 
-/* Auth */
+/* ================== AUTH ================== */
 let AU_RDY;const authReady=new Promise(r=>AU_RDY=r);let authResolved=false;
+function markAuthReady(u){if(authResolved)return;authResolved=true;AU_RDY(u)}
 onAuthStateChanged(auth,u=>{
-  if(u){AU=u.uid;if(!authResolved){authResolved=true;AU_RDY(u)}}
-  else if(!authResolved){signInAnonymously(auth).catch(()=>{authResolved=true;AU_RDY(null);showErr('Включи Anonymous в Firebase → Authentication → Sign-in method')})}
+  if(u){AU=u.uid;markAuthReady(u)}
 });
+async function ensureAuth(){
+  if(auth.currentUser){AU=auth.currentUser.uid;markAuthReady(auth.currentUser.uid);return}
+  try{const cred=await signInAnonymously(auth);AU=cred.user.uid;markAuthReady(cred.user.uid)}catch(e){console.error('sign in fail:',e)}
+}
+ensureAuth();
+setInterval(()=>{if(!authResolved&&!auth.currentUser)ensureAuth()},4000);
 
 function swAuth(m){AMODE=m;$('tab-login').classList.toggle('active',m==='login');$('tab-register').classList.toggle('active',m==='register');$('field-repeat').style.display=m==='register'?'block':'none';$('auth-submit').textContent=m==='login'?'Войти':'Зарегистрироваться';$('auth-msg').textContent=''}
 $('tab-login').onclick=()=>swAuth('login');$('tab-register').onclick=()=>swAuth('register');
@@ -475,7 +476,8 @@ $('auth-submit').onclick=async()=>{
   if(AMODE==='register'&&pass!==$('auth-password2').value){msg.textContent='Пароли не совпадают';return}
   const btn=$('auth-submit'),old=btn.textContent;btn.disabled=true;btn.textContent='Подождите...';
   try{
-    const u=await authReady;if(!u)throw new Error('Нет подключения к базе');
+    const u=await Promise.race([authReady,new Promise(r=>setTimeout(()=>r(null),10000))]);
+    if(!u)throw new Error('Нет подключения к базе');
     if(AMODE==='register'){
       const c=await get(ref(db,'creds/'+username));if(c.exists()){msg.textContent='Этот @username уже занят';return}
       const h=await hashPass(pass);
@@ -496,7 +498,10 @@ function finishLogin(u){
   localStorage.setItem('volna_username',u);MU=u;
   try{unreadCounts=JSON.parse(localStorage.getItem('unread_'+u)||'{}')}catch(e){unreadCounts={}}
   $('auth-screen').style.display='none';$('app').style.display='flex';
-  loadProfile(u);applyTheme();setupPWA();requestNotifPermIfNeeded();
+  loadProfile(u);
+  try{applyTheme()}catch(e){}
+  setupPWA();
+  requestNotifPermIfNeeded();
 }
 
 function loadProfile(u){
@@ -505,8 +510,15 @@ function loadProfile(u){
     const v=s.val();if(!v)return;
     ME={...v,username:u};
     if(!ME.settings)ME.settings={theme:'auto',sound:true,vibration:true,notifications:false};
-    renderHeader();scheduleSide();updStatus();refreshHeader();applyTheme();applyWallpaper();updateTitle();
-    if($('panel-settings').classList.contains('active'))renderSettings();
+    try{renderHeader()}catch(e){console.error('renderHeader:',e)}
+    try{scheduleSide()}catch(e){console.error('scheduleSide:',e)}
+    try{updStatus()}catch(e){}
+    try{refreshHeader()}catch(e){}
+    try{applyTheme()}catch(e){}
+    try{applyWallpaper()}catch(e){}
+    try{updateTitle()}catch(e){}
+    if($('panel-settings').classList.contains('active')){try{renderSettings()}catch(e){}}
+    if($('panel-profile').classList.contains('active')){try{renderProfileAvatar()}catch(e){}}
   }));
   GSUBS.push(onValue(ref(db,'profiles'),s=>{PROF=s.val()||{};scheduleSide();refreshHeader();fmtCache.clear()}));
   GSUBS.push(onValue(ref(db,'presence'),s=>{PRES=s.val()||{};scheduleSide();updStatus()}));
@@ -532,9 +544,27 @@ function loadProfile(u){
     META=v;PMETA=v;metaLoaded=true;scheduleSide();updateTitle();if(CHAT)updStatus();
   }));
   const pr=ref(db,'presence/'+u);set(pr,{online:true,lastSeen:Date.now()}).catch(e=>showErr('Ошибка базы: '+e.message));onDisconnect(pr).update({online:false,lastSeen:Date.now()});
-  renderHeader();scheduleSide();handleUrlRoom();
+  try{renderHeader()}catch(e){console.error('renderHeader:',e)}
+  try{scheduleSide()}catch(e){}
+  try{handleUrlRoom()}catch(e){}
 }
 function saveUnread(){try{localStorage.setItem('unread_'+MU,JSON.stringify(unreadCounts))}catch(e){}}
+
+/* === FIX: renderHeader — функция, которая обновляет сайдбар-хедер === */
+function renderHeader(){
+  const av=$('my-avatar'),nm=$('my-name'),st=$('my-status');
+  if(!av||!nm||!st)return;
+  if(ME){
+    setAvatarEl(av,ME,MU);
+    nm.textContent=ME.name||MU||'...';
+    st.textContent='@'+(MU||'...');
+  }else{
+    av.style.background=COLORS[0];
+    av.textContent=(MU||'?').slice(0,1).toUpperCase();
+    nm.textContent=MU||'...';
+    st.textContent=MU?'@'+MU:'...';
+  }
+}
 
 function checkMention(m){
   if(!CHAT||!m||!m.text||m.username===MU)return false;
@@ -623,7 +653,7 @@ $('delete-account-btn').onclick=async()=>{
   localStorage.removeItem('volna_username');localStorage.removeItem('unread_'+u);location.reload();
 };
 
-/* Profile draft + crop */
+/* Profile draft */
 function initProfileDraft(){
   if(!ME)return;
   profileDraft={name:ME.name||MU,bio:ME.bio||'',color:ME.color||COLORS[0],emoji:ME.emoji||null,photo:ME.photo||null,photoChanged:false,emojiChanged:false};
@@ -749,7 +779,7 @@ async function joinRoom(c){
     await update(ref(db,'chats/members/'+id),{[MU]:true});
     if(isNew){const ref2=push(ref(db,'chats/messages/'+id));await set(ref2,{system:true,text:`${ME?.name||MU} вошёл(ла) в комнату`,ts:Date.now(),username:'__system__'})}
   }catch(e){}
-  openChat(id);renderSide();
+  openChat(id);scheduleSide();
 }
 function handleUrlRoom(){if(roomDone)return;const p=new URLSearchParams(location.search).get('room');if(!p)return;roomDone=true;const c=normRoom(p);if(c)setTimeout(()=>joinRoom(c),200)}
 
@@ -1044,7 +1074,7 @@ $('chat-info').onclick=()=>{
   const mc=membersCache[CHAT]||{},list=$('members-list');list.innerHTML='';
   const members=Object.keys(mc);
   if(!members.length){list.innerHTML='<div class="hint">Пока никого</div>'}
-  else members.forEach(u=>{const inf=PROF[u]||{};const el=document.createElement('div');el.className='member';el.innerHTML=`${avatarRowHtml(u,inf,!!PRES[u]?.online).replace('contact-avatar','contact-avatar member-av')}<span>${esc(inf.name||u)}</span>${u===MU?' <span style="color:var(--dm);font-size:11px">(ты)</span>':''}`;list.appendChild(el)});
+  else members.forEach(u=>{const inf=PROF[u]||{};const el=document.createElement('div');el.className='member';el.innerHTML=`${avatarRowHtml(u,inf,!!PRES[u]?.online)}<span>${esc(inf.name||u)}</span>${u===MU?' <span style="color:var(--dm);font-size:11px">(ты)</span>':''}`;list.appendChild(el)});
   $('members-modal').classList.add('visible');
 };
 $('members-close').onclick=()=>$('members-modal').classList.remove('visible');
@@ -1103,7 +1133,6 @@ $('back-btn').onclick=()=>{
 };
 $('search').addEventListener('input',()=>{fmtCache.clear();renderSide()});
 
-/* Emoji panel */
 function renderETabs(){
   const t=$('emoji-tabs');t.innerHTML='';
   Object.keys(EMO).forEach(n=>{
@@ -1146,7 +1175,6 @@ document.addEventListener('click',initAudio,{once:true});
 document.addEventListener('touchstart',initAudio,{once:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CHAT)markRead(CHAT)});
 
-/* PWA */
 let pwaDone=false;
 function setupPWA(){
   if(pwaDone)return;pwaDone=true;
@@ -1160,7 +1188,6 @@ function setupPWA(){
   }catch(e){}
 }
 
-/* Tabs */
 document.querySelectorAll('#sidebar-tabs button').forEach(b=>{
   b.onclick=()=>{
     document.querySelectorAll('#sidebar-tabs button').forEach(x=>x.classList.remove('active'));
@@ -1171,13 +1198,42 @@ document.querySelectorAll('#sidebar-tabs button').forEach(b=>{
   };
 });
 
-/* Start */
+/* ================== START — FIXED ================== */
 async function start(){
   const saved=localStorage.getItem('volna_username');
-  if(saved){
-    const u=await authReady;
-    if(u){try{const s=await get(ref(db,'profiles/'+saved));if(s.exists()){finishLogin(saved);return}}catch(e){}}
+  if(!saved){
+    $('auth-screen').style.display='flex';
+    return;
+  }
+  let u=null;
+  try{
+    u=await Promise.race([authReady,new Promise(r=>setTimeout(()=>r(null),12000))]);
+  }catch(e){console.error('auth wait:',e)}
+  if(!u){
+    // Auth not ready. Keep localStorage, show login for now (не стираем — попробует при следующей загрузке).
+    console.warn('Auth unavailable, keeping localStorage');
+    $('auth-screen').style.display='flex';
+    return;
+  }
+  try{
+    const s=await get(ref(db,'profiles/'+saved));
+    if(s.exists()){
+      try{
+        finishLogin(saved);
+        return;
+      }catch(e){
+        console.error('finishLogin error:',e);
+        // Не стираем localStorage — пользователь всё ещё авторизован.
+        showErr('Ошибка загрузки профиля. Перезагрузи страницу.');
+        return;
+      }
+    }
+    // Профиль реально не существует — значит аккаунт удалён или опечатка.
     localStorage.removeItem('volna_username');
+  }catch(e){
+    console.error('profile load error:',e);
+    // Сетевая ошибка. Не стираем localStorage — попробует при следующей загрузке.
+    showErr('Не удалось загрузить профиль. Проверь интернет.');
   }
   $('auth-screen').style.display='flex';
 }
